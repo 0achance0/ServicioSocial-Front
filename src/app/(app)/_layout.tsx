@@ -1,12 +1,11 @@
-import { ActivityIndicator, View } from "react-native";
-import { Slot, Redirect } from "expo-router";
-import { useAuth } from "@/context/AuthContext";
 import { Sidebar } from "@/components/ui/Sidebar";
+import { useAuth } from "@/context/AuthContext";
+import { Redirect, Slot } from "expo-router";
+import { ActivityIndicator, View } from "react-native";
 
 export default function AppLayout() {
   const { user, cargando } = useAuth();
 
-  // Mientras se restaura la sesión no se redirige (evita un parpadeo al login)
   if (cargando) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>

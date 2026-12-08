@@ -10,7 +10,6 @@ import {
   View,
 } from "react-native";
 
-// Tipo basado en la respuesta del backend
 type Propuesta = {
   id_propuesta: number;
   tipo: string;
@@ -55,15 +54,14 @@ export default function EstatusPropuestas() {
     setExpandido(expandido === id ? null : id);
   };
 
-  // Función auxiliar para pintar el color del estatus
   const getEstatusColor = (estatus: string) => {
     switch (estatus) {
       case "PENDIENTE":
-        return { bg: "#fef3c7", texto: "#92400e" }; // Amarillo
+        return { bg: "#fef3c7", texto: "#92400e" };
       case "ACEPTADA":
-        return { bg: "#dcfce7", texto: "#166534" }; // Verde
+        return { bg: "#dcfce7", texto: "#166534" };
       case "DENEGADA":
-        return { bg: "#fee2e2", texto: "#991b1b" }; // Rojo
+        return { bg: "#fee2e2", texto: "#991b1b" };
       default:
         return { bg: "#f1f5f9", texto: "#475569" };
     }

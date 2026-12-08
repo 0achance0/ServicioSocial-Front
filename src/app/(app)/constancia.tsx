@@ -1,9 +1,13 @@
-import { apiFetch } from "@/lib/api";
+import { API_URL, apiFetch, leerToken } from "@/lib/api";
+import * as DocumentPicker from "expo-document-picker";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -55,10 +59,83 @@ export default function HabilitarCartas() {
       });
       if (res.ok) {
         Alert.alert("Éxito", "Carta de terminación habilitada correctamente.");
-        cargarAlumnos(); // Recargar la lista
+        cargarAlumnos();
       }
     } catch (error: any) {
       Alert.alert("Error", error.message || "No se pudo habilitar la carta.");
+    } finally {
+      setProcesando(null);
+    }
+  };
+
+  const descargarFormatoBlanco = async (numeroControl: string) => {
+    try {
+      const token = await leerToken();
+      const url = `${API_URL}/api/documentos/generar/CONSTANCIA?alumno=${numeroControl}`;
+
+      if (Platform.OS === "web") {
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) throw new Error("No se pudo generar el formato");
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `CONSTANCIA_${numeroControl}.docx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } else {
+        const fileUri = `${FileSystem.cacheDirectory}CONSTANCIA_${numeroControl}.docx`;
+        const dl = await FileSystem.downloadAsync(url, fileUri, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (await Sharing.isAvailableAsync()) {
+          await Sharing.shareAsync(dl.uri);
+        }
+      }
+    } catch (error: any) {
+      Alert.alert("Error", "No se pudo descargar el formato. " + error.message);
+    }
+  };
+
+  const subirCartaFirmada = async (numeroControl: string) => {
+    const resultado = await DocumentPicker.getDocumentAsync({
+      type: "application/pdf",
+    });
+    if (resultado.canceled) return;
+
+    const archivo = resultado.assets[0];
+    const formData = new FormData();
+
+    if (Platform.OS === "web") {
+      const respuesta = await fetch(archivo.uri);
+      const blob = await respuesta.blob();
+      formData.append("archivo", blob, archivo.name);
+    } else {
+      formData.append("archivo", {
+        uri: archivo.uri,
+        name: archivo.name,
+        type: "application/pdf",
+      } as any);
+    }
+
+    setProcesando(numeroControl);
+    try {
+      const res = await apiFetch(`/api/cartas/${numeroControl}/subir`, {
+        method: "POST",
+        body: formData,
+      });
+      if (res.ok) {
+        Alert.alert(
+          "Éxito",
+          "Carta firmada subida correctamente. El alumno ya puede descargarla.",
+        );
+        cargarAlumnos();
+      }
+    } catch (error: any) {
+      Alert.alert("Error", error.message || "No se pudo subir la carta.");
     } finally {
       setProcesando(null);
     }
@@ -107,9 +184,35 @@ export default function HabilitarCartas() {
         ) : (
           <View style={styles.accionesHabilitadas}>
             <Text style={styles.textoHabilitado}>
-              El alumno ya puede descargar su carta de terminación desde su
-              perfil.
+              La carta está habilitada. Descarga el formato, fírmalo y súbelo en
+              PDF.
             </Text>
+            <View style={styles.botonesFila}>
+              <Pressable
+                style={[styles.botonAccion, styles.botonDescargar]}
+                onPress={() => descargarFormatoBlanco(item.numero_control)}
+              >
+                <Text style={styles.botonAccionTexto}>
+                  1. Descargar Formato
+                </Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.botonAccion,
+                  styles.botonSubir,
+                  estaProcesando && { opacity: 0.7 },
+                ]}
+                onPress={() => subirCartaFirmada(item.numero_control)}
+                disabled={estaProcesando}
+              >
+                {estaProcesando ? (
+                  <ActivityIndicator color="#fff" size="small" />
+                ) : (
+                  <Text style={styles.botonAccionTexto}>2. Subir Firmada</Text>
+                )}
+              </Pressable>
+            </View>
           </View>
         )}
       </View>
@@ -120,8 +223,8 @@ export default function HabilitarCartas() {
     <View style={styles.container}>
       <Text style={styles.titulo}>Cartas de Terminación</Text>
       <Text style={styles.subtitulo}>
-        Verifica los requisitos del alumno y habilita su carta para que pueda
-        imprimirla.
+        Habilita la carta del alumno, descarga el documento, fírmalo y súbelo en
+        PDF para que el alumno pueda descargarlo.
       </Text>
 
       {!!mensaje && <Text style={styles.mensajeError}>{mensaje}</Text>}
@@ -181,7 +284,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardHabilitada: {
-    borderLeftColor: "#10b981", // Verde si ya está habilitada
+    borderLeftColor: "#10b981",
   },
   cardHeader: {
     flexDirection: "row",
@@ -232,13 +335,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#f0fdf4",
     padding: 12,
     borderRadius: 8,
-    alignItems: "center",
   },
   textoHabilitado: {
     fontFamily: "NotoSerif_400Regular",
     fontSize: 13,
     color: "#166534",
     textAlign: "center",
+    marginBottom: 12,
+  },
+  botonesFila: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  botonAccion: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  botonDescargar: {
+    backgroundColor: "#3b82f6", // Azul
+  },
+  botonSubir: {
+    backgroundColor: "#10b981", // Verde
+  },
+  botonAccionTexto: {
+    fontFamily: "NotoSerif_700Bold",
+    color: "#fff",
+    fontSize: 13,
   },
   centrado: {
     flex: 1,

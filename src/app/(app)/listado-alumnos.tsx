@@ -2,13 +2,12 @@ import { apiFetch } from "@/lib/api";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
-  View,
+  View
 } from "react-native";
 
 type Alumno = {
@@ -52,18 +51,12 @@ export default function ListaAlumnos() {
   }, []);
 
   const darDeBaja = (numeroControl: string) => {
-    Alert.alert(
-      "Confirmar baja",
-      `¿Estás seguro de dar de baja al alumno con número de control ${numeroControl}? Esta acción desactivará su cuenta.`,
-      [
-        { text: "Cancelar", style: "cancel" },
-        {
-          text: "Sí, dar de baja",
-          style: "destructive",
-          onPress: () => ejecutarBaja(numeroControl),
-        },
-      ],
-    );
+    const mensaje = `¿Estás seguro de dar de baja al alumno con número de control ${numeroControl}? Esta acción desactivará su cuenta.`;
+
+    // Usamos directamente la confirmación del navegador
+    if (window.confirm(mensaje)) {
+      ejecutarBaja(numeroControl);
+    }
   };
 
   const ejecutarBaja = async (numeroControl: string) => {
@@ -72,14 +65,16 @@ export default function ListaAlumnos() {
       const res = await apiFetch(`/api/alumnos/${numeroControl}`, {
         method: "DELETE",
       });
-      if (res.ok) {
-        Alert.alert("Éxito", "El alumno ha sido dado de baja correctamente.");
+
+      if (res && res.ok) {
+        window.alert("El alumno ha sido dado de baja correctamente.");
         cargarAlumnos();
+      } else {
+        window.alert(res?.mensaje || "No se pudo dar de baja.");
       }
     } catch (error: any) {
-      Alert.alert(
-        "No se pudo dar de baja",
-        error.message || "Error en el servidor.",
+      window.alert(
+        "No se pudo dar de baja: " + (error.message || "Error en el servidor."),
       );
     } finally {
       setProcesando(null);

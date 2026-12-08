@@ -26,7 +26,6 @@ export default function RegistrarAlumno() {
   const [exito, setExito] = useState(false);
 
   const guardarAlumno = async () => {
-    // Validaciones locales
     if (!numeroControl || !nombre || !apellidoUno || !carrera || !semestre) {
       setMensaje("Llena todos los campos obligatorios (*).");
       return;
@@ -60,7 +59,7 @@ export default function RegistrarAlumno() {
           semestre: Number(semestre),
           genero,
           telefono,
-          asistenciaInduccion: true, // Según tu backend, esto es obligatorio en el registro
+          asistenciaInduccion: true,
         }),
       });
 
@@ -70,7 +69,6 @@ export default function RegistrarAlumno() {
           "Éxito",
           `Alumno registrado.\n\nContraseña inicial: ${numeroControl}\nCorreo generado: ${res.datos?.correo || ""}`,
         );
-        // Limpiamos el formulario
         setNumeroControl("");
         setNombre("");
         setApellidoUno("");

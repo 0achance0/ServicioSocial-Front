@@ -21,14 +21,13 @@ export default function RegistrarJefe() {
   const [genero, setGenero] = useState("Mujer");
   const [telefono, setTelefono] = useState("");
   const [correo, setCorreo] = useState("");
-  const [rol, setRol] = useState("JEFE_OFICINA"); // Por defecto
+  const [rol, setRol] = useState("JEFE_OFICINA");
 
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [exito, setExito] = useState(false);
 
   const guardarJefe = async () => {
-    // Validaciones básicas
     if (!numeroEmpleado || !nombre || !apellidoUno || !puesto || !area) {
       setMensaje("Llena todos los campos obligatorios (*).");
       return;
@@ -61,7 +60,6 @@ export default function RegistrarJefe() {
           "Éxito",
           `Jefe registrado.\n\nContraseña inicial: ${numeroEmpleado}`,
         );
-        // Limpiamos el formulario
         setNumeroEmpleado("");
         setNombre("");
         setApellidoUno("");

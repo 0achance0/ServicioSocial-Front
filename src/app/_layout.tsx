@@ -1,13 +1,12 @@
-// app/_layout.tsx
-import { useEffect } from "react";
-import { Slot } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
+import { AuthProvider } from "@/context/AuthContext";
 import {
-  useFonts,
   NotoSerif_400Regular,
   NotoSerif_700Bold,
+  useFonts,
 } from "@expo-google-fonts/noto-serif";
-import { AuthProvider } from "@/context/AuthContext";
+import { Slot } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
 
 SplashScreen.preventAutoHideAsync();
 

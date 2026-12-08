@@ -47,6 +47,30 @@ export const MENU: MenuItem[] = [
     roles: ["alumno"],
   },
   {
+    label: "Alta alumnos",
+    href: "/alta-alumnos",
+    icon: "person-add-outline",
+    roles: ["jefe_oficina", "jefe_depa", "admin"],
+  },
+  {
+    label: "Alumnos en Servicio Social",
+    href: "/listado-alumnos",
+    icon: "calendar-outline",
+    roles: ["jefe_oficina", "jefe_depa", "admin"],
+  },
+  {
+    label: "Registro jefes",
+    href: "/registrar-jefes",
+    icon: "people-outline",
+    roles: ["admin"],
+  },
+  {
+    label: "Empleados",
+    href: "/listado-personal",
+    icon: "people-outline",
+    roles: ["admin"],
+  },
+  {
     label: "Banco de programas",
     href: "/banco-propuestas",
     icon: "albums-outline",
@@ -56,7 +80,7 @@ export const MENU: MenuItem[] = [
     label: "Registrar programa",
     href: "/registrar-programa",
     icon: "create-outline",
-    roles: ["alumno", "admin"],
+    roles: ["alumno"],
   },
   {
     label: "Estatus de propuestas",
@@ -74,7 +98,7 @@ export const MENU: MenuItem[] = [
     label: "Subir documentos",
     href: "/subir-documentos",
     icon: "download-outline",
-    roles: ["alumno", "admin"],
+    roles: ["alumno"],
   },
   {
     label: "Mis documentos",
@@ -82,24 +106,11 @@ export const MENU: MenuItem[] = [
     icon: "folder-outline",
     roles: ["alumno"],
   },
-
-  {
-    label: "Alta alumnos",
-    href: "/alta-alumnos",
-    icon: "person-add-outline",
-    roles: ["jefe_oficina", "jefe_depa", "admin"],
-  },
-  {
-    label: "Alumnos en Servicio Social",
-    href: "/listado-alumnos",
-    icon: "calendar-outline",
-    roles: ["jefe_oficina", "jefe_depa", "admin"],
-  },
   {
     label: "Registrar programa interno",
     href: "/registrar-programa-interno",
     icon: "list-outline",
-    roles: ["jefe_oficina", "jefe_depa", "admin"],
+    roles: ["jefe_oficina", "jefe_depa"],
   },
   {
     label: "Validar propuestas",
@@ -114,39 +125,50 @@ export const MENU: MenuItem[] = [
     roles: ["jefe_oficina", "jefe_depa", "admin"],
   },
   {
+    label: "Historial de documentación",
+    href: "/historial-documentos",
+    icon: "bar-chart-outline",
+    roles: ["jefe_oficina", "jefe_depa", "admin"],
+  },
+  {
     label: "Reportes",
     href: "/reportes",
     icon: "bar-chart-outline",
     roles: ["jefe_oficina", "admin"],
   },
   {
-    label: "Historial de documentación",
-    href: "/historial-documentos",
-    icon: "bar-chart-outline",
-    roles: ["jefe_oficina", "jefe_depa", "admin"],
-  },
-
-  {
-    label: "Registro jefes",
-    href: "/registrar-jefes",
-    icon: "people-outline",
-    roles: ["admin"],
-  },
-  {
-    label: "Constancia de Finalización",
-    href: "/constancia",
+    label: "Carta de terminación",
+    href: "/habilitar-cartas",
     icon: "people-outline",
     roles: ["jefe_depa", "admin"],
   },
-  // {
-  //   label: "Modificación usuarios",
-  //   href: "/modificacion-usuarios",
-  //   icon: "settings-outline",
-  //   roles: ["admin"],
-  // },
   {
     label: "Gestión de catálogos",
     href: "/gestionar-catalogos",
+    icon: "settings-outline",
+    roles: ["admin"],
+  },
+  {
+    label: "Gestión de permisos",
+    href: "/gestionar-permisos",
+    icon: "settings-outline",
+    roles: ["admin"],
+  },
+  {
+    label: "Gestión de incidencias",
+    href: "/gestionar-incidencias",
+    icon: "settings-outline",
+    roles: ["admin"],
+  },
+  {
+    label: "Gestión de respaldos",
+    href: "/gestionar-respaldos",
+    icon: "settings-outline",
+    roles: ["admin"],
+  },
+  {
+    label: "Bitácora",
+    href: "/bitacora",
     icon: "settings-outline",
     roles: ["admin"],
   },

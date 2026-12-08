@@ -23,7 +23,6 @@ export default function CambiarContrasena() {
   const [exito, setExito] = useState(false);
 
   const guardarContrasena = async () => {
-    // Validaciones locales de los campos
     if (!actual || !nueva || !confirmar) {
       setMensaje("Llena todos los campos.");
       return;
@@ -62,7 +61,6 @@ export default function CambiarContrasena() {
         setNueva("");
         setConfirmar("");
 
-        // Alerta y cierre de sesión automático
         Alert.alert(
           "Contraseña actualizada",
           "Por seguridad, debes iniciar sesión de nuevo con tu nueva contraseña.",

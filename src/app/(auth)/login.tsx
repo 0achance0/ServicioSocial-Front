@@ -59,43 +59,61 @@ export default function Login() {
 
   return (
     <View style={styles.container}>
-      {/* Mitad izquierda: imagen */}
-      {esAncha && (
-        <View style={styles.izquierda}>
-          <Image
-            source={require("@/assets/images/friends.png")}
-            style={styles.imagen}
-            resizeMode="cover"
-          />
-        </View>
-      )}
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Image
+          source={require("@/assets/images/grecas.png")}
+          style={styles.grecaArriba}
+          resizeMode="repeat"
+        />
+        <Image
+          source={require("@/assets/images/grecas.png")} // <-- Cambia esto por la ruta de tu imagen
+          style={styles.grecaAbajo}
+          resizeMode="repeat"
+        />
+      </View>
+      <View style={styles.contenido}>
+        {/* Mitad izquierda */}
+        {esAncha && (
+          <View style={styles.izquierda}>
+            <Image
+              source={require("@/assets/images/LOGO_TECNM_BLANCO.png")}
+              style={styles.imagen}
+              resizeMode="contain"
+            />
+          </View>
+        )}
 
-      {/* Mitad derecha: formulario */}
-      <View style={styles.derecha}>
-        <View style={styles.card}>
-          <Text style={styles.title}>Servicio Social</Text>
-          <Text style={[styles.title, styles.subtitle]}>ITC</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Usuario"
-            autoCapitalize="none"
-            value={usuario}
-            onChangeText={setUsuario}
-          />
-          <TextInput
-            style={styles.input}
-            onSubmitEditing={entrar}
-            placeholder="Contraseña"
-            secureTextEntry
-            value={password}
-            onChangeText={setPassword}
-          />
-          {!!error && <Text style={styles.error}>{error}</Text>}
-          <Pressable style={styles.button} onPress={entrar} disabled={cargando}>
-            <Text style={styles.buttonText}>
-              {cargando ? "Entrando..." : "Iniciar sesión"}
-            </Text>
-          </Pressable>
+        {/* Mitad derecha*/}
+        <View style={styles.derecha}>
+          <View style={styles.card}>
+            <Text style={styles.title}>Servicio Social</Text>
+            <Text style={[styles.title, styles.subtitle]}>ITC</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Usuario"
+              autoCapitalize="none"
+              value={usuario}
+              onChangeText={setUsuario}
+            />
+            <TextInput
+              style={styles.input}
+              onSubmitEditing={entrar}
+              placeholder="Contraseña"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+            {!!error && <Text style={styles.error}>{error}</Text>}
+            <Pressable
+              style={styles.button}
+              onPress={entrar}
+              disabled={cargando}
+            >
+              <Text style={styles.buttonText}>
+                {cargando ? "Entrando..." : "Iniciar sesión"}
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </View>
@@ -106,14 +124,38 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     flexDirection: "row",
-    backgroundColor: "#09134b",
+    backgroundColor: "#1C3B6B",
+    position: "relative",
+    overflow: "hidden",
+  },
+  grecaArriba: {
+    position: "absolute",
+    top: 0,
+    width: "100%",
+    height: 25, // Ajusta la altura según tu imagen. Si la imagen es alta, ponle 40 o 50
+    opacity: 0.6,
+  },
+  grecaAbajo: {
+    position: "absolute",
+    bottom: 0, // Esto ahora sí funcionará correctamente
+    width: "100%",
+    height: 25,
+    opacity: 0.6,
+  },
+  contenido: {
+    flex: 1,
+    flexDirection: "row",
   },
   izquierda: {
     flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
   imagen: {
-    width: "210%",
-    height: "105%",
+    width: "100%",
+    height: "100%",
+    // marginBottom: 20,
+    // alignSelf: "flex-start",
   },
   derecha: {
     flex: 1,
@@ -128,6 +170,11 @@ const styles = StyleSheet.create({
     padding: 50,
     borderRadius: 25,
     gap: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    elevation: 8,
   },
   title: {
     fontFamily: "NotoSerif_700Bold",
@@ -158,6 +205,3 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 });
-function setError(arg0: string) {
-  throw new Error("Function not implemented.");
-}

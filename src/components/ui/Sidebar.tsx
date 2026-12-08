@@ -63,7 +63,7 @@ export function Sidebar() {
 
 const styles = StyleSheet.create({
   perfil: { alignItems: "center", marginBottom: 12 },
-  container: { width: 245, backgroundColor: "#09134b", padding: 16 },
+  container: { width: 245, backgroundColor: "#1C3B6B", padding: 16 },
   title: { fontFamily: "NotoSerif_700Bold", color: "#fff", fontSize: 20 },
   role: {
     fontFamily: "NotoSerif_400Regular",

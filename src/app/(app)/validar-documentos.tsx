@@ -33,12 +33,10 @@ export default function ValidarDocumentos() {
   const [refrescando, setRefrescando] = useState(false);
   const [mensaje, setMensaje] = useState("");
 
-  // Estados para el modal de Detalle
   const [modalDetalleVisible, setModalDetalleVisible] = useState(false);
   const [docSeleccionadoDetalle, setDocSeleccionadoDetalle] =
     useState<DocumentoPendiente | null>(null);
 
-  // Estados para el modal de rechazo
   const [modalVisible, setModalVisible] = useState(false);
   const [docSeleccionado, setDocSeleccionado] =
     useState<DocumentoPendiente | null>(null);
@@ -104,7 +102,7 @@ export default function ValidarDocumentos() {
         method: "PATCH",
       });
       if (res.ok) {
-        setModalDetalleVisible(false); // Cerramos el modal si estaba abierto
+        setModalDetalleVisible(false);
         Alert.alert("Éxito", "Documento aceptado correctamente.");
         cargarDocumentos();
       }

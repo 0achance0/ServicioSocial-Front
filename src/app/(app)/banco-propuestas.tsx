@@ -134,10 +134,8 @@ export default function BancoProgramas() {
       if (res.ok) {
         Alert.alert("Éxito", res.mensaje || "Programa seleccionado con éxito");
 
-        // 2. ACTUALIZAMOS
         await actualizarUsuario({ folio_proyecto: folio });
 
-        // Recargamos la lista para reflejar el cambio de cupo
         cargarProgramas();
       }
     } catch (error: any) {

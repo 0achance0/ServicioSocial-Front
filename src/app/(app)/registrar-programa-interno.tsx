@@ -56,7 +56,6 @@ export default function RegistrarPropuestaInterna() {
     setExito(false);
 
     try {
-      // Endpoint exacto para propuestas internas
       const res = await apiFetch("/api/propuestas/internas", {
         method: "POST",
         body: JSON.stringify({
@@ -88,7 +87,6 @@ export default function RegistrarPropuestaInterna() {
           "Éxito",
           "Programa interno registrado. Recuerda ir al Banco de Programas y presionar 'Publicar propuestas internas pendientes' para que esté disponible para los alumnos.",
         );
-        // Limpiamos el formulario
         setNombrePrograma("");
         setResponsablePrograma("");
         setPuestoResponsable("");

@@ -12,7 +12,7 @@ import {
   Text,
   View,
 } from "react-native";
-import * as XLSX from "xlsx"; // Para generar el Excel
+import * as XLSX from "xlsx";
 
 type AlumnoSinDoc = {
   numero_control: string;
@@ -60,7 +60,6 @@ export default function Reportes() {
 
     setGenerandoExcel(true);
     try {
-      // 1. Mapeamos los datos para que las columnas se vean bonitas en Excel
       const datosExcel = alumnos.map((a) => ({
         "No. Control": a.numero_control,
         "Nombre Completo":
@@ -81,10 +80,8 @@ export default function Reportes() {
       );
 
       if (Platform.OS === "web") {
-        // En web, descarga directa
         XLSX.writeFile(workbook, "Reporte_Alumnos_Sin_Documentos.xlsx");
       } else {
-        // En móvil, convertimos a base64 y guardamos
         const wbout = XLSX.write(workbook, {
           type: "base64",
           bookType: "xlsx",

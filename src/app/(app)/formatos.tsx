@@ -1,13 +1,9 @@
 import { useAuth } from "@/context/AuthContext";
 import { API_URL, apiFetch, leerToken } from "@/lib/api";
-import { File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -19,10 +15,36 @@ type Formato = {
   nombre: string;
 };
 
+type EstadoConstancia =
+  | "NO_HABILITADA"
+  | "POR_ENTREGAR"
+  | "EN_REVISION"
+  | "DENEGADA"
+  | "POR_FIRMAR"
+  | "FIRMADA";
+
 type ExpedienteInfo = {
   expedienteCompleto: boolean;
   faltantes: string[];
   formatos: Formato[];
+  constancia: {
+    estado: EstadoConstancia;
+    comentario: string | null;
+    periodo: string | null;
+  };
+};
+
+// Aviso por etapa de la constancia
+const AVISO: Record<EstadoConstancia, string> = {
+  NO_HABILITADA:
+    "Tu constancia debe ser habilitada por el Departamento (requiere tu memoria final aceptada).",
+  POR_ENTREGAR:
+    "Habilitada. Descarga el formato, imprímelo en hoja membretada, recaba firma y sello, y súbelo en PDF en Subir documento.",
+  EN_REVISION: "Tu constancia está en revisión.",
+  DENEGADA:
+    "Tu constancia fue rechazada. Corrígela y vuelve a subirla en Subir documento.",
+  POR_FIRMAR: "Tu constancia fue aceptada y está en proceso de firma.",
+  FIRMADA: "Tu constancia está lista. Ya puedes descargarla.",
 };
 
 export default function Formatos() {
@@ -58,60 +80,33 @@ export default function Formatos() {
     setMensaje("");
 
     try {
-      if (Platform.OS === "web") {
-        // --- Lógica para WEB ---
-        const token = await leerToken();
-        const response = await fetch(
-          `${API_URL}/api/documentos/generar/${tipo}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
+      const token = await leerToken();
+      const url = `${API_URL}/api/documentos/generar/${tipo}`;
 
-        if (!response.ok) {
-          const err = await response.json().catch(() => ({}));
-          throw new Error(err.mensaje || "Error al generar el documento");
-        }
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${tipo}_${user?.numero_control}.docx`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      } else {
-        // --- Lógica para MÓVIL (Expo) ---
-        const token = await leerToken();
-
-        // Creamos el destino aquí adentro, donde 'tipo' sí existe
-        const destination = new File(
-          Paths.document,
-          `${tipo}_${user?.numero_control}.docx`,
-        );
-
-        const downloadedFile = await File.downloadFileAsync(
-          `${API_URL}/api/documentos/generar/${tipo}`,
-          destination,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-
-        if (downloadedFile.exists) {
-          if (await Sharing.isAvailableAsync()) {
-            await Sharing.shareAsync(downloadedFile.uri);
-          }
-        } else {
-          throw new Error("No se pudo descargar el archivo");
-        }
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.mensaje || "Error al generar el documento");
       }
+
+      const contentType = response.headers.get("content-type");
+      const esPDF = contentType?.includes("pdf");
+      const extension = esPDF ? "pdf" : "docx";
+
+      const blob = await response.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `${tipo}${esPDF ? "_FIRMADA" : ""}_${user?.numero_control}.${extension}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(blobUrl);
     } catch (error: any) {
-      Alert.alert(
-        "Atención",
-        error.message || "No se pudo descargar el documento.",
-      );
+      setMensaje(error.message || "No se pudo descargar el documento.");
     } finally {
       setDescargando(null);
     }
@@ -119,28 +114,58 @@ export default function Formatos() {
 
   const renderTarjeta = ({ item }: { item: Formato }) => {
     const estaDescargando = descargando === item.tipo;
+    const esConstancia = item.tipo === "CONSTANCIA";
+    const c = info?.constancia;
+
+    // La constancia solo se descarga en dos momentos: el formato (habilitada o rechazada)
+    // y el PDF firmado. En los demás pasos solo se muestra el aviso.
+    const botonActivo = esConstancia
+      ? c?.estado === "POR_ENTREGAR" ||
+        c?.estado === "DENEGADA" ||
+        c?.estado === "FIRMADA"
+      : !!info?.expedienteCompleto;
+    const textoBoton =
+      esConstancia && c?.estado === "FIRMADA"
+        ? "Descargar firmada"
+        : "Descargar";
 
     return (
       <View style={styles.card}>
         <View style={styles.cardInfo}>
           <Text style={styles.nombre}>{item.nombre}</Text>
-          <Text style={styles.tipo}>Formato oficial</Text>
+          <Text style={styles.tipo}>
+            {esConstancia && c ? AVISO[c.estado] : "Formato oficial"}
+          </Text>
+          {esConstancia && !!c?.periodo && c.estado !== "NO_HABILITADA" && (
+            <Text style={styles.tipo}>Periodo: {c.periodo}</Text>
+          )}
+          {esConstancia && c?.estado === "DENEGADA" && !!c.comentario && (
+            <Text style={styles.comentario}>Motivo: {c.comentario}</Text>
+          )}
         </View>
 
         <Pressable
-          style={[styles.boton, estaDescargando && styles.botonDeshabilitado]}
+          style={[
+            styles.boton,
+            (estaDescargando || !botonActivo) && styles.botonDeshabilitado,
+          ]}
           onPress={() => descargarFormato(item.tipo)}
-          disabled={estaDescargando || !info?.expedienteCompleto}
+          disabled={estaDescargando || !botonActivo}
         >
           {estaDescargando ? (
             <ActivityIndicator color="#fff" size="small" />
           ) : (
-            <Text style={styles.botonTexto}>Descargar</Text>
+            <Text style={styles.botonTexto}>{textoBoton}</Text>
           )}
         </Pressable>
       </View>
     );
   };
+
+  // La constancia va al final de la lista, con el mismo diseño que los demás formatos
+  const lista: Formato[] = info
+    ? [...info.formatos, { tipo: "CONSTANCIA", nombre: "Carta de terminación" }]
+    : [];
 
   return (
     <View style={styles.container}>
@@ -159,7 +184,6 @@ export default function Formatos() {
         </View>
       ) : (
         <>
-          {/* Aviso de expediente incompleto */}
           {info && !info.expedienteCompleto && (
             <View style={styles.alertaRoja}>
               <Text style={styles.alertaTitulo}>Expediente incompleto</Text>
@@ -177,7 +201,6 @@ export default function Formatos() {
             </View>
           )}
 
-          {/* Aviso de expediente completo */}
           {info && info.expedienteCompleto && (
             <View style={styles.alertaVerde}>
               <Text style={styles.alertaVerdeTexto}>
@@ -187,7 +210,7 @@ export default function Formatos() {
           )}
 
           <FlatList
-            data={info?.formatos || []}
+            data={lista}
             keyExtractor={(item) => item.tipo}
             renderItem={renderTarjeta}
             contentContainerStyle={styles.lista}
@@ -206,6 +229,12 @@ export default function Formatos() {
 }
 
 const styles = StyleSheet.create({
+  comentario: {
+    fontFamily: "NotoSerif_700Bold",
+    fontSize: 12,
+    color: "#991b1b",
+    marginTop: 4,
+  },
   container: {
     flex: 1,
     padding: 24,

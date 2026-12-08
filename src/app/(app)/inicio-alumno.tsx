@@ -9,6 +9,9 @@ export default function InicioAlumno() {
   const { user, cambiarFoto } = useAuth();
   const [mensaje, setMensaje] = useState("");
 
+  const FORMATOS_FOTO = ["image/jpeg", "image/png"];
+  const MSG_FORMATO = "Solo se acepta formato PNG o JPG";
+
   const subirFoto = async (asset: ImagePicker.ImagePickerAsset) => {
     const form = new FormData();
     if (Platform.OS === "web") {
@@ -23,26 +26,75 @@ export default function InicioAlumno() {
     }
     await apiFetch("/api/perfil/foto", { method: "PUT", body: form });
   };
-
-  const elegirFoto = async () => {
-    const r = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
+  // Solo web: selector propio que acepta únicamente PNG y JPG
+  const elegirArchivoWeb = () =>
+    new Promise<File | null>((resolve) => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = "image/*";
+      input.onchange = () => resolve(input.files?.[0] ?? null);
+      input.oncancel = () => resolve(null);
+      input.click();
     });
-    if (r.canceled) return;
-    const asset = r.assets[0];
-    if (asset.fileSize && asset.fileSize > 2 * 1024 * 1024) {
-      setMensaje("La fotografía no debe pesar más de 2 MB");
-      return;
-    }
+  const elegirFoto = async () => {
+    setMensaje("");
     try {
+      if (Platform.OS === "web") {
+        const file = await elegirArchivoWeb();
+        if (!file) return;
+
+        // El filtro "accept" se puede saltar con "Todos los archivos", por eso se valida aquí
+        if (!FORMATOS_FOTO.includes(file.type)) {
+          setMensaje(MSG_FORMATO);
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          setMensaje("La fotografía no debe pesar más de 2 MB");
+          return;
+        }
+
+        const form = new FormData();
+        form.append("fotografia", file, "foto.jpg");
+        await apiFetch("/api/perfil/foto", { method: "PUT", body: form });
+        cambiarFoto(URL.createObjectURL(file));
+        setMensaje("Actualización de datos exitosa");
+        return;
+      }
+      const r = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+      if (r.canceled) return;
+
+      const asset = r.assets[0];
+
+      // Rechaza WebP, GIF, HEIC, etc. Si el tipo viene vacío, se revisa la extensión.
+      const nombre = (asset.fileName ?? asset.uri ?? "").toLowerCase();
+      const tipoValido = asset.mimeType
+        ? FORMATOS_FOTO.includes(asset.mimeType)
+        : /\.(jpe?g|png)$/.test(nombre);
+      if (!tipoValido) {
+        setMensaje(MSG_FORMATO);
+        return;
+      }
+
+      if (asset.fileSize && asset.fileSize > 2 * 1024 * 1024) {
+        setMensaje("La fotografía no debe pesar más de 2 MB");
+        return;
+      }
+
       await subirFoto(asset);
-      cambiarFoto(asset.uri); // muestra la foto de inmediato
+      cambiarFoto(asset.uri);
       setMensaje("Actualización de datos exitosa");
     } catch (e: any) {
-      setMensaje(e.message);
+      // Expo lanza "Unsupported file type" cuando el archivo no es imagen
+      if (String(e?.message).includes("Unsupported file type")) {
+        setMensaje(MSG_FORMATO);
+      } else {
+        setMensaje(e?.message || "No se pudo actualizar la fotografía");
+      }
     }
   };
 
@@ -134,7 +186,6 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
 
-  // Estilos de la Tarjeta de Foto
   cardFoto: {
     width: 280,
     backgroundColor: "#fff",
@@ -176,7 +227,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  // Estilos para la lista de datos
   datoRow: {
     flexDirection: "row",
     borderBottomWidth: 1,

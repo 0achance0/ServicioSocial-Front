@@ -28,7 +28,6 @@ export default function HistorialDocumentos() {
   const [refrescando, setRefrescando] = useState(false);
   const [mensaje, setMensaje] = useState("");
 
-  // Filtros
   const [busqueda, setBusqueda] = useState("");
   const [filtroEstatus, setFiltroEstatus] = useState<"ACEPTADO" | "DENEGADO">(
     "ACEPTADO",
@@ -40,7 +39,6 @@ export default function HistorialDocumentos() {
     setMensaje("");
 
     try {
-      // El backend por defecto busca PENDIENTE, aquí le pasamos el filtro
       const res = await apiFetch(`/api/documentos?estatus=${filtroEstatus}`);
       setDocumentos(res.datos || []);
     } catch (error: any) {
@@ -110,7 +108,6 @@ export default function HistorialDocumentos() {
     );
   };
 
-  // Filtramos en el cliente por la búsqueda de texto (nombre o número de control)
   const documentosFiltrados = documentos.filter(
     (doc) =>
       doc.alumno.toLowerCase().includes(busqueda.toLowerCase()) ||

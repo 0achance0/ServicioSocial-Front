@@ -42,19 +42,16 @@ export default function GestionCatalogos() {
   const [refrescando, setRefrescando] = useState(false);
   const [mensaje, setMensaje] = useState("");
 
-  // Estados del Modal
   const [modalVisible, setModalVisible] = useState(false);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [procesando, setProcesando] = useState(false);
 
-  // Estados para el formulario de Periodo
   const [pNombre, setPNombre] = useState("");
   const [pEtapa, setPEtapa] = useState("REGISTRO");
   const [pInicio, setPInicio] = useState("");
   const [pFin, setPFin] = useState("");
   const [pProrroga, setPProrroga] = useState("0");
 
-  // Estados para el formulario de Formato
   const [fTipo, setFTipo] = useState("SOLICITUD");
   const [fPlan, setFPlan] = useState("2015-2016");
   const [fNombre, setFNombre] = useState("");
@@ -85,7 +82,6 @@ export default function GestionCatalogos() {
     cargarDatos();
   }, [tab]);
 
-  // --- Lógica para alternar Estatus (ACTIVO/INACTIVO) ---
   const toggleEstatus = async (id: number, estatusActual: string) => {
     const nuevoEstatus = estatusActual === "ACTIVO" ? "INACTIVO" : "ACTIVO";
     try {
@@ -94,7 +90,7 @@ export default function GestionCatalogos() {
         method: "PATCH",
         body: JSON.stringify({ estatus: nuevoEstatus }),
       });
-      cargarDatos(true); // Recargar silenciosamente
+      cargarDatos(true);
     } catch (error: any) {
       Alert.alert(
         "Error",
@@ -104,14 +100,13 @@ export default function GestionCatalogos() {
     }
   };
 
-  // --- Lógica del Modal ---
   const abrirModal = (item?: any) => {
     if (item) {
       setEditandoId(item.numero_periodo || item.id_formato);
       if (tab === "PERIODOS") {
         setPNombre(item.nombre);
         setPEtapa(item.etapa);
-        setPInicio(item.fecha_inicio.split("T")[0]); // Formato YYYY-MM-DD
+        setPInicio(item.fecha_inicio.split("T")[0]);
         setPFin(item.fecha_fin.split("T")[0]);
         setPProrroga(item.dias_prorroga.toString());
       } else {
@@ -122,7 +117,6 @@ export default function GestionCatalogos() {
       }
     } else {
       setEditandoId(null);
-      // Limpiar campos
       setPNombre("");
       setPEtapa("REGISTRO");
       setPInicio("");
@@ -181,7 +175,6 @@ export default function GestionCatalogos() {
     }
   };
 
-  // --- Renders de las tarjetas ---
   const renderPeriodo = ({ item }: { item: Periodo }) => (
     <View
       style={[styles.card, item.estatus === "INACTIVO" && styles.cardInactiva]}

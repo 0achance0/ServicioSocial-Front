@@ -1,6 +1,6 @@
 import { apiFetch } from "@/lib/api";
 import * as DocumentPicker from "expo-document-picker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -12,7 +12,6 @@ import {
   View,
 } from "react-native";
 
-// Los tipos permitidos por tu backend
 const TIPOS_DOCUMENTO = [
   { value: "SOLICITUD", label: "Solicitud (Solo propuestas externas)" },
   { value: "CARTA_ACEPTACION", label: "Carta de Aceptación" },
@@ -20,6 +19,13 @@ const TIPOS_DOCUMENTO = [
   { value: "REPORTE_BIMESTRAL", label: "Reporte Bimestral" },
   { value: "MEMORIA_FINAL", label: "Memoria Final" },
 ];
+
+// La constancia solo aparece como opción cuando el Departamento la habilitó
+// (o la rechazó y hay que volver a subirla)
+const OPCION_CONSTANCIA = {
+  value: "CONSTANCIA",
+  label: "Constancia de terminación (en hoja membretada)",
+};
 
 export default function SubirDocumento() {
   const [tipo, setTipo] = useState<string>("CARTA_ACEPTACION");
@@ -29,6 +35,25 @@ export default function SubirDocumento() {
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [exito, setExito] = useState(false);
+  const [constanciaDisponible, setConstanciaDisponible] = useState(false);
+
+  const consultarConstancia = async () => {
+    try {
+      const res = await apiFetch("/api/documentos/formatos");
+      const estado = res.datos?.constancia?.estado;
+      setConstanciaDisponible(estado === "POR_ENTREGAR" || estado === "DENEGADA");
+    } catch {
+      setConstanciaDisponible(false);
+    }
+  };
+
+  useEffect(() => {
+    consultarConstancia();
+  }, []);
+
+  const opciones = constanciaDisponible
+    ? [...TIPOS_DOCUMENTO, OPCION_CONSTANCIA]
+    : TIPOS_DOCUMENTO;
 
   const seleccionarArchivo = async () => {
     try {
@@ -41,7 +66,6 @@ export default function SubirDocumento() {
 
       const asset = resultado.assets[0];
 
-      // Validar que no pese más de 10 MB (según tu documentoController.js)
       if (asset.size && asset.size > 10 * 1024 * 1024) {
         setMensaje("El archivo no debe pesar más de 10 MB.");
         return;
@@ -80,7 +104,6 @@ export default function SubirDocumento() {
         } as any);
       }
 
-      // apiFetch inyecta el token y maneja el FormData automáticamente
       const res = await apiFetch("/api/documentos", {
         method: "POST",
         body: formData,
@@ -88,14 +111,17 @@ export default function SubirDocumento() {
 
       if (res.ok) {
         setExito(true);
-        setArchivo(null); // Limpiamos el archivo
+        setArchivo(null);
+        if (tipo === "CONSTANCIA") {
+          setTipo("CARTA_ACEPTACION");
+          consultarConstancia();
+        }
         Alert.alert(
           "Éxito",
           "Documento subido correctamente. Queda en espera de revisión por el personal.",
         );
       }
     } catch (error: any) {
-      // Aquí se capturan los errores 409 (cascada/periodo) o 400 (formato)
       setMensaje(error.message || "Error al subir el documento.");
     } finally {
       setCargando(false);
@@ -114,7 +140,7 @@ export default function SubirDocumento() {
         {/* Selector de Tipo */}
         <Text style={styles.label}>¿Qué documento vas a subir?</Text>
         <View style={styles.opcionesContainer}>
-          {TIPOS_DOCUMENTO.map((opcion) => (
+          {opciones.map((opcion) => (
             <Pressable
               key={opcion.value}
               style={[

@@ -30,7 +30,6 @@ export default function MisDocumentos() {
   const [mensaje, setMensaje] = useState("");
   const [abriendo, setAbriendo] = useState<number | null>(null);
 
-  // Estado para el filtro: 'TODOS', 'ACEPTADOS', 'DENEGADOS'
   const [filtro, setFiltro] = useState<"TODOS" | "ACEPTADOS" | "DENEGADOS">(
     "TODOS",
   );

@@ -16,7 +16,7 @@ import {
 type Propuesta = {
   id_propuesta: number;
   tipo: string;
-  creador: string; // Número de control del alumno
+  creador: string;
   estatus: string;
   fecha_propuesta: string;
   nombre_programa: string;
@@ -34,17 +34,14 @@ export default function ValidarPropuestas() {
   const [refrescando, setRefrescando] = useState(false);
   const [mensaje, setMensaje] = useState("");
 
-  // Estados para el Detalle
   const [modalDetalleVisible, setModalDetalleVisible] = useState(false);
 
-  // Estados para el rechazo
   const [modalVisible, setModalVisible] = useState(false);
   const [propuestaSeleccionada, setPropuestaSeleccionada] =
     useState<Propuesta | null>(null);
   const [comentario, setComentario] = useState("");
   const [procesando, setProcesando] = useState(false);
 
-  // Filtro para ver Pendientes o Historial
   const [filtro, setFiltro] = useState<"PENDIENTE" | "TODAS">("PENDIENTE");
 
   const cargarPropuestas = async (esRefresh = false) => {
@@ -75,7 +72,7 @@ export default function ValidarPropuestas() {
         method: "PATCH",
       });
       if (res.ok) {
-        setModalDetalleVisible(false); // Cerramos el modal si estaba abierto
+        setModalDetalleVisible(false);
         Alert.alert(
           "Éxito",
           `Propuesta aceptada y publicada en el banco con el folio: ${res.datos?.folio || "Asignado"}`,

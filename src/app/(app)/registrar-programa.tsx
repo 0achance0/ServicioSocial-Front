@@ -43,7 +43,6 @@ export default function RegistrarPrograma() {
   const [mensaje, setMensaje] = useState("");
 
   const guardarPrograma = async () => {
-    // Validaciones básicas en el cliente
     if (
       !nombrePrograma ||
       !responsablePrograma ||
@@ -59,7 +58,6 @@ export default function RegistrarPrograma() {
     setMensaje("");
 
     try {
-      // Determinamos la ruta según el rol
       const ruta = esAlumno
         ? "/api/propuestas/externas"
         : "/api/propuestas/internas";
@@ -94,7 +92,7 @@ export default function RegistrarPrograma() {
           "Éxito",
           esAlumno
             ? "Propuesta externa enviada. Espera la revisión del personal."
-            : "Programa interno registrado y aceptado con éxito.",
+            : "Programa externo registrado y aceptado con éxito.",
         );
         setNombrePrograma("");
         setResponsablePrograma("");
@@ -118,7 +116,6 @@ export default function RegistrarPrograma() {
         setCpInstitucion("");
       }
     } catch (error: any) {
-      // El backend devuelve errores de express-validator en error.message
       setMensaje(error.message || "Error al registrar el programa.");
     } finally {
       setCargando(false);
@@ -128,7 +125,7 @@ export default function RegistrarPrograma() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.titulo}>
-        {esAlumno ? "Proponer Programa Externo" : "Registrar Programa Interno"}
+        {esAlumno ? "Proponer Programa Externo" : "Registrar Programa"}
       </Text>
       <Text style={styles.subtitulo}>
         {esAlumno
